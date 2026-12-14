@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolarConnect — 3D Solar House, City Navigation Map &amp; Vayu AI</title>
+  <style>
+    /* =====================================================================
+       1. BASE & PALETTE (WHITE + FRESH MEADOW + ENCHANTED FOREST)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #052214;
+      background: linear-gradient(135deg, #ffffff 0%, #e6faee 50%, #c6f4d9 100%);
+      background-size: 180% 180%;
+      min-height: 100vh;
+    }
+
+    img, svg { max-width: 100%; display: block; }
+    .hidden-role { display: none !important; }
+
+    /* =====================================================================
+       2. ANIMATIONS & FLOW MOTION
+       ===================================================================== */
+    @keyframes animFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes animFadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes animFadeInScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes animSlideInLeft { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes animSlideInRight { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes animSlideInUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes animTextReveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes animSplitText { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes animBgGradient { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes animMotionPath { 0% { offset-distance: 0%; } 100% { offset-distance: 100%; } }
+    @keyframes animGlassBlurFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes animSoftScaleFluid { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+    @keyframes animGradientFlow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes animParallaxMicro { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-9px); } }
+    @keyframes animPopupSpring {
+      0% { opacity: 0; transform: translateY(18px) scale(0.9); }
+      70% { opacity: 1; transform: translateY(-2px) scale(1.015); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes flowDash { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(250, 204, 21, 0.72); }
+      50% { transform: scale(1.07); box-shadow: 0 0 36px rgba(250, 204, 21, 0.92); }
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(-20px); opacity: 0; }
+      25% { opacity: 0.75; }
+      100% { transform: translateY(270px) translateX(-16px); opacity: 0; }
+    }
+
+    .anim-fade-in { animation: animFadeIn 0.5s ease-out both; }
+    .anim-fade-in-up { animation: animFadeInUp 0.55s ease-out both; }
+    .anim-fade-in-scale { animation: animFadeInScale 0.45s ease-out both; }
+    .anim-slide-in-left { animation: animSlideInLeft 0.45s ease-out both; }
+    .anim-slide-in-right { animation: animSlideInRight 0.45s ease-out both; }
+    .anim-slide-in-up { animation: animSlideInUp 0.45s ease-out both; }
+    .anim-text-reveal { animation: animTextReveal 0.55s ease-out both; }
+    .anim-split-text > span { display: inline-block; animation: animSplitText 0.5s ease-out both; }
+    .anim-bg-gradient { animation: animBgGradient 16s ease-in-out infinite; }
+    .anim-glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(11, 59, 36, 0.1);
+      animation: animGlassBlurFadeIn 0.5s ease-out both;
+    }
+    .anim-soft-scale-fluid { animation: animSoftScaleFluid 4s ease-in-out infinite; }
+    .anim-gradient-flow {
+      background: linear-gradient(120deg, #16a34a, #22c55e, #0b3b24, #16a34a);
+      background-size: 220% 220%;
+      animation: animGradientFlow 6s ease infinite;
+    }
+    .anim-parallax-micro { animation: animParallaxMicro 7s ease-in-out infinite; }
+    .anim-hover-lift { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    .anim-hover-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -12px rgba(11, 59, 36, 0.18);
+    }
+    .anim-btn {
+      cursor: pointer;
+      border: none;
+      transition: transform 0.16s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+    .anim-btn:hover { transform: translateY(-1px) scale(1.02); }
+    .anim-btn:active { transform: scale(0.97); }
+    .anim-motion-path {
+      position: absolute;
+      top: 0;
+      left: 0;
+      offset-path: path("M 115 62 L 320 112 L 525 170");
+      offset-rotate: auto;
+      animation: animMotionPath 4.5s linear infinite;
+    }
+    .flow-line { animation: flowDash 1.1s linear infinite; }
+
+    /* =====================================================================
+       3. HEADER, NAVIGATION & PERMANENT TOP-RIGHT ROLE SWITCHER
+       ===================================================================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid rgba(11, 59, 36, 0.12);
+      padding: 10px 18px;
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      color: #052214;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: #0b3b24;
+      color: #4ade80;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .top-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #effdf4;
+      padding: 5px;
+      border-radius: 9999px;
+    }
+    .top-nav-link {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0b3b24;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .top-nav-link:hover, .top-nav-link.active {
+      background: #0b3b24;
+      color: #ffffff;
+    }
+    .role-switcher-fixed {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #0b3b24;
+      padding: 4px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .role-btn {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: transparent;
+      color: #bbf7d0;
+      white-space: nowrap;
+    }
+    .role-btn.active {
+      background: #4ade80;
+      color: #052214;
+    }
+
+    /* =====================================================================
+       4. SECTIONS, CARDS & CONTROLS
+       ===================================================================== */
+    .role-workspace {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 18px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+    .page-section {
+      min-height: calc(100vh - 96px);
+      border-radius: 38px;
+      padding: 30px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      scroll-margin-top: 84px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    @media (min-width: 768px) {
+      .page-section { padding: 38px 42px; }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 820px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; }
+
+    .soft-card {
+      border-radius: 30px;
+      background: #f4fdf7;
+      padding: 20px;
+      border: 1px solid rgba(11, 59, 36, 0.08);
+    }
+    .forest-card {
+      border-radius: 30px;
+      background: linear-gradient(135deg, #0b3b24, #14532d);
+      color: #ffffff;
+      padding: 22px;
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: #dcfce7;
+      color: #14532d;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .action-dark {
+      padding: 10px 18px;
+      border-radius: 9999px;
+      background: #0b3b24;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .action-light {
+      padding: 10px 18px;
+      border-radius: 9999px;
+      background: #dcfce7;
+      color: #052214;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .action-danger-soft {
+      padding: 9px 16px;
+      border-radius: 9999px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pill-input {
+      width: 100%;
+      padding: 10px 15px;
+      border-radius: 9999px;
+      border: 1px solid rgba(11, 59, 36, 0.16);
+      background: #f4fdf7;
+      font-size: 12px;
+      font-weight: 600;
+      color: #052214;
+    }
+    .list-row {
+      border-radius: 24px;
+      background: #effdf4;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    input[type="range"] { width: 100%; accent-color: #16a34a; cursor: pointer; }
+
+    /* =====================================================================
+       5. 3D SOLAR HOUSE + DAY / NIGHT / RAIN + DUST CURVE
+       ===================================================================== */
+    .mode-switch-pills {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(11, 59, 36, 0.08);
+      padding: 4px;
+      border-radius: 9999px;
+    }
+    .weather-pill {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: transparent;
+      color: #052214;
+    }
+    .weather-pill.active { background: #0b3b24; color: #ffffff; }
+
+    .solar-3d-stage {
+      perspective: 1100px;
+      border-radius: 30px;
+      padding: 22px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 320px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s ease, color 0.3s ease;
+      background: linear-gradient(180deg, #dcfce7 0%, #f4fdf7 62%, #ffffff 100%);
+    }
+    .solar-3d-stage.mode-night {
+      background: linear-gradient(180deg, #071926 0%, #0d2b22 65%, #133b2b 100%);
+      color: #ecfdf5;
+    }
+    .solar-3d-stage.mode-rain {
+      background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 55%, #e2e8f0 100%);
+      color: #0f172a;
+    }
+    .realistic-sun {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #facc15 48%, #f97316 100%);
+      animation: sunPulse 3.6s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+    }
+    .mode-night .realistic-sun {
+      width: 42px;
+      height: 42px;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e2e8f0 70%, #94a3b8 100%);
+      animation: animSoftScaleFluid 5s ease-in-out infinite;
+    }
+    .mode-rain .realistic-sun { opacity: 0.22; transform: scale(0.8); }
+
+    .rain-layer { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 3; }
+    .mode-rain .rain-layer { display: block; }
+    .rain-drop {
+      position: absolute;
+      top: -20px;
+      width: 2px;
+      height: 16px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.45);
+      animation: rainFall 0.75s linear infinite;
+    }
+    .house-3d-wrapper {
+      width: min(340px, 92%);
+      transform-style: preserve-3d;
+      transform: rotateX(28deg) rotateZ(-12deg);
+      transition: transform 0.25s ease;
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+    }
+    .house-roof-3d {
+      background: #0b3b24;
+      border-radius: 14px;
+      padding: 10px;
+      border: 2px solid #4ade80;
+    }
+    .pv-cells-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pv-module-3d {
+      height: 46px;
+      border-radius: 8px;
+      background: linear-gradient(140deg, #166534 0%, #16a34a 55%, #052214 100%);
+      border: 1.5px solid #86efac;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 4px;
+      font-family: monospace;
+      font-size: 9px;
+      font-weight: 800;
+      color: #dcfce7;
+    }
+    .house-walls-3d {
+      background: #ffffff;
+      border: 2px solid rgba(11, 59, 36, 0.2);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #052214;
+    }
+
+    /* =====================================================================
+       6. FLOATING CIRCULAR LAUNCHERS + LEFT PROFILE & MAP + RIGHT VAYU AI
+       ===================================================================== */
+    .floating-circle-btn {
+      position: fixed;
+      z-index: 42;
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      box-shadow: 0 14px 30px rgba(5, 34, 20, 0.28);
+    }
+
+    #btn-open-profile {
+      left: 20px;
+      bottom: 94px;
+      transition: opacity 0.32s ease, transform 0.35s ease;
+    }
+    #btn-open-profile.scroll-disappear {
+      opacity: 0;
+      transform: translateY(18px) scale(0.82);
+      pointer-events: none;
+    }
+
+    #btn-open-map { left: 20px; bottom: 20px; }
+    #btn-open-ai { right: 20px; bottom: 20px; }
+
+    #overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 34, 20, 0.26);
+      z-index: 46;
+      display: none;
+    }
+    #overlay-backdrop.open { display: block; }
+
+    .left-slide-drawer {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      bottom: 14px;
+      width: min(450px, calc(100vw - 28px));
+      border-radius: 36px;
+      background: #ffffff;
+      box-shadow: 0 26px 56px rgba(5, 34, 20, 0.28);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .left-slide-drawer.open {
+      display: flex;
+      animation: animSlideInLeft 0.32s ease-out both;
+    }
+
+    .profile-box-rounded {
+      border-radius: 28px;
+      background: #f4fdf7;
+      border: 1px solid rgba(11, 59, 36, 0.1);
+      padding: 16px;
+    }
+
+    /* Realistic Circular City Navigation Map (HTML5 Canvas) */
+    .nav-canvas-circle {
+      width: 286px;
+      height: 286px;
+      margin: 8px auto;
+      border-radius: 9999px;
+      border: 4px solid #0b3b24;
+      box-shadow:
+        inset 0 0 22px rgba(11, 59, 36, 0.16),
+        0 14px 28px rgba(11, 59, 36, 0.22);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #eef7f0;
+      touch-action: none;
+    }
+    #solar-city-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #solar-city-canvas:active {
+      cursor: grabbing;
+    }
+    .map-zoom-controls {
+      position: absolute;
+      right: 16px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 5;
+    }
+    .map-zoom-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #052214;
+      border: 1px solid rgba(11, 59, 36, 0.22);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(5, 34, 20, 0.14);
+    }
+    .map-zoom-btn:hover {
+      background: #dcfce7;
+    }
+
+    .route-banner {
+      border-radius: 24px;
+      background: #0b3b24;
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #ai-drawer {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: min(415px, calc(100vw - 28px));
+      border-radius: 36px;
+      background: #ffffff;
+      box-shadow: 0 26px 56px rgba(5, 34, 20, 0.28);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #ai-drawer.open {
+      display: flex;
+      animation: animPopupSpring 0.32s ease-out both;
+    }
+    .drawer-head {
+      padding: 15px 18px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-scroll {
+      flex: 1;
+      padding: 14px 16px;
+      overflow-y: auto;
+      background: #f4fdf7;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .msg-bot {
+      background: #ffffff;
+      color: #052214;
+      padding: 12px 14px;
+      border-radius: 22px;
+      max-width: 92%;
+      line-height: 1.45;
+    }
+    .msg-user {
+      background: #0b3b24;
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 22px;
+      max-width: 85%;
+      align-self: flex-end;
+      line-height: 1.45;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0b3b24;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 60;
+      display: none;
+    }
+    #toast.show { display: block; }
+  </style>
+</head>
+<body class="anim-bg-gradient">
+
+  <!-- =====================================================================
+       TOP HEADER: 3 ROLE-SPECIFIC SECTION LINKS + RIGHT ROLE SWITCHER
+       ===================================================================== -->
+  <header>
+    <div class="header-inner">
+      <a href="#top" class="brand anim-fade-in">
+        <span class="brand-dot anim-soft-scale-fluid">☀</span>
+        <span>Solar<span style="color:#16a34a;">Connect</span></span>
+      </a>
+
+      <!-- CUSTOMER TOP 3 SECTIONS -->
+      <nav id="nav-customer" class="top-nav-group" aria-label="Customer Sections">
+        <a href="#cust-1" class="top-nav-link anim-btn active">1. Sizing &amp; Quotes</a>
+        <a href="#cust-2" class="top-nav-link anim-btn">2. 3D Monitor &amp; Care</a>
+        <a href="#cust-3" class="top-nav-link anim-btn">3. PM Surya Ghar</a>
+      </nav>
+
+      <!-- DISTRIBUTOR TOP 3 SECTIONS -->
+      <nav id="nav-distributor" class="top-nav-group hidden-role" aria-label="Distributor Sections">
+        <a href="#dist-1" class="top-nav-link anim-btn active">1. Profile &amp; Operating OS</a>
+        <a href="#dist-2" class="top-nav-link anim-btn">2. Active Users &amp; Visits</a>
+        <a href="#dist-3" class="top-nav-link anim-btn">3. Billing &amp; Live Catalog</a>
+      </nav>
+
+      <!-- RIGHT-CORNER ROLE SWITCHER -->
+      <div class="role-switcher-fixed" role="group" aria-label="Switch Role">
+        <button id="switch-to-customer" type="button" class="role-btn anim-btn active">Customer</button>
+        <button id="switch-to-distributor" type="button" class="role-btn anim-btn">Seller / Distributor</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       WORKSPACE A: CUSTOMER PORTAL
+       ===================================================================== -->
+  <main id="workspace-customer" class="role-workspace">
+
+    <!-- CUSTOMER PAGE 1: SIZING, LIVE ENERGY FLOW & QUOTES -->
+    <section id="cust-1" class="page-section anim-glass-card anim-fade-in-up">
+      <div class="grid-2">
+        <div>
+          <span class="badge-pill anim-fade-in-scale">Customer Page 01 · Discovery &amp; Quotes</span>
+          <h1 class="anim-split-text" style="font-size:clamp(28px,4vw,46px);line-height:1.1;margin:12px 0;font-weight:800;">
+            <span>Clean rooftop solar,</span>
+            <span style="font-family:Georgia,serif;font-style:italic;font-weight:400;color:#15803d;">matched to your home.</span>
+          </h1>
+          <p class="anim-text-reveal" style="font-size:14px;line-height:1.6;opacity:0.84;margin-bottom:16px;">
+            Slide your monthly electricity bill, compare live distributor quotes, and open your circular Profile or City Navigation Map on the left anytime.
+          </p>
+
+          <div class="soft-card anim-hover-lift">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+              <label for="bill-slider" style="font-size:12px;font-weight:800;">MONTHLY ELECTRICITY BILL</label>
+              <strong id="bill-label" style="font-family:monospace;font-size:18px;color:#0b3b24;">₹4,500 / mo</strong>
+            </div>
+            <input id="bill-slider" type="range" min="1500" max="15000" step="500" value="4500" />
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;">
+              <button id="btn-ocr" type="button" class="anim-gradient-flow anim-btn action-dark">AI Bill OCR Scan</button>
+              <div style="font-family:monospace;font-size:12px;font-weight:700;">
+                Size: <span id="out-kw" style="color:#15803d;">4.0 kW</span> ·
+                Save: <span id="out-save" style="color:#15803d;">₹3,870/mo</span> ·
+                Net*: <span id="out-net">₹1.58L</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="soft-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">Live Energy Routing (Solar · Home · EV)</strong>
+            <span id="time-badge" class="badge-pill anim-soft-scale-fluid" style="font-family:monospace;">1:00 PM · DAY</span>
+          </div>
+          <div style="position:relative;border-radius:24px;background:#ffffff;padding:10px;overflow:hidden;">
+            <span class="anim-motion-path" style="width:11px;height:11px;border-radius:9999px;background:#22c55e;border:2px solid #0b3b24;"></span>
+            <svg viewBox="0 0 640 215" style="width:100%;height:195px;">
+              <path d="M 115 60 L 285 108" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="9 7" fill="none" class="flow-line" />
+              <path d="M 355 108 L 525 50" stroke="#0b3b24" stroke-width="3.5" stroke-dasharray="9 7" fill="none" class="flow-line" />
+              <path d="M 355 108 L 525 166" stroke="#22c55e" stroke-width="3.5" stroke-dasharray="9 7" fill="none" class="flow-line" />
+              <g transform="translate(24, 24)">
+                <rect width="120" height="66" rx="33" fill="#f4fdf7" stroke="#16a34a" stroke-width="2" />
+                <text x="60" y="27" text-anchor="middle" fill="#15803d" font-size="10" font-weight="800">SOLAR ARRAY</text>
+                <text id="svg-solar" x="60" y="48" text-anchor="middle" fill="#052214" font-family="monospace" font-size="15" font-weight="700">3.4 kW</text>
+              </g>
+              <g transform="translate(260, 74)">
+                <rect width="120" height="66" rx="33" fill="#0b3b24" />
+                <text x="60" y="27" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">INVERTER</text>
+                <text x="60" y="48" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="14" font-weight="700">98.2% EFF</text>
+              </g>
+              <g transform="translate(496, 16)">
+                <rect width="124" height="62" rx="31" fill="#ffffff" stroke="#0b3b24" stroke-width="2" />
+                <text x="62" y="25" text-anchor="middle" fill="#0b3b24" font-size="10" font-weight="800">HOME LOAD</text>
+                <text id="svg-home" x="62" y="46" text-anchor="middle" fill="#052214" font-family="monospace" font-size="14" font-weight="700">1.1 kW</text>
+              </g>
+              <g transform="translate(496, 134)">
+                <rect width="124" height="62" rx="31" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+                <text x="62" y="25" text-anchor="middle" fill="#14532d" font-size="10" font-weight="800">EV CHARGER</text>
+                <text id="svg-ev" x="62" y="46" text-anchor="middle" fill="#052214" font-family="monospace" font-size="14" font-weight="700">2.3 kW</text>
+              </g>
+            </svg>
+          </div>
+          <div style="margin-top:10px;">
+            <input id="time-slider" type="range" min="6" max="22" step="1" value="13" />
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;font-size:19px;font-weight:800;">Live Distributor &amp; Installer Quotes</h3>
+            <p id="bulletin-bar" style="margin:3px 0 0;font-size:12px;color:#15803d;font-weight:700;">
+              Live Stock Note: N-Type TOPCon modules available across Gomti Nagar &amp; Lucknow zones.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="inline-open-profile" class="anim-btn action-light">👤 Profile &amp; Plans</button>
+            <button type="button" id="inline-open-map" class="anim-btn action-dark">◎ Open City Map</button>
+          </div>
+        </div>
+        <div id="quotes-container" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER PAGE 2: 3D HOME SOLAR MODEL + DAY/NIGHT/RAIN + DUST GAIN + CARE -->
+    <section id="cust-2" class="page-section anim-glass-card anim-fade-in-up">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+        <div>
+          <span class="badge-pill">Customer Page 02 · 3D Twin, Weather &amp; Maintenance</span>
+          <h2 style="font-size:clamp(22px,3vw,32px);font-weight:800;margin:6px 0 0;">3D Home Solar Monitor &amp; EV Field Care</h2>
+        </div>
+        <div class="mode-switch-pills">
+          <button type="button" data-weather="day" class="weather-pill anim-btn active">☀ Day</button>
+          <button type="button" data-weather="night" class="weather-pill anim-btn">🌙 Night</button>
+          <button type="button" data-weather="rain" class="weather-pill anim-btn">🌧 Rain</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="soft-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:14px;">3D Installed Roof &amp; Sun Model</strong>
+            <span id="weather-status-badge" style="font-family:monospace;font-size:12px;color:#15803d;font-weight:800;">DAY · 890 W/m²</span>
+          </div>
+
+          <div id="solar-3d-stage" class="solar-3d-stage">
+            <div class="rain-layer" aria-hidden="true">
+              <span class="rain-drop" style="left:16%;animation-delay:0s;"></span>
+              <span class="rain-drop" style="left:32%;animation-delay:0.2s;"></span>
+              <span class="rain-drop" style="left:48%;animation-delay:0.4s;"></span>
+              <span class="rain-drop" style="left:64%;animation-delay:0.15s;"></span>
+              <span class="rain-drop" style="left:80%;animation-delay:0.35s;"></span>
+            </div>
+            <div id="sun-3d-orb" class="realistic-sun"></div>
+            <div id="house-3d-wrapper" class="house-3d-wrapper">
+              <div class="house-roof-3d">
+                <div class="pv-cells-grid">
+                  <div class="pv-module-3d">460W</div>
+                  <div class="pv-module-3d">462W</div>
+                  <div class="pv-module-3d">458W</div>
+                  <div class="pv-module-3d">461W</div>
+                  <div class="pv-module-3d">459W</div>
+                  <div class="pv-module-3d">463W</div>
+                  <div class="pv-module-3d">460W</div>
+                  <div class="pv-module-3d">457W</div>
+                </div>
+              </div>
+              <div class="house-walls-3d">
+                <span>HOME ROOFTOP SYSTEM</span>
+                <span id="house-3d-kw" style="font-family:monospace;color:#15803d;">3.42 kW</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+            <div>
+              <label for="tilt-slider" style="font-size:11px;font-weight:800;">TILT (<span id="tilt-val">26°</span>)</label>
+              <input id="tilt-slider" type="range" min="10" max="45" step="1" value="26" />
+            </div>
+            <div>
+              <label for="yaw-slider" style="font-size:11px;font-weight:800;">ROTATION (<span id="yaw-val">-12°</span>)</label>
+              <input id="yaw-slider" type="range" min="-35" max="35" step="1" value="-12" />
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="soft-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:14px;">Dust Reduction vs. Electricity Output</strong>
+              <span id="dust-gain-badge" class="badge-pill">Clean Gain: +22% output</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:6px;">
+              <span>Panel Dust Layer</span>
+              <span id="dust-label" style="font-family:monospace;color:#15803d;">18% dust · 3.42 kW</span>
+            </div>
+            <input id="dust-slider" type="range" min="0" max="35" step="1" value="18" />
+
+            <div style="border-radius:22px;background:#ffffff;padding:12px;margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px;">
+                <span>Generation Rises as Dust Decreases (35% → 0%)</span>
+                <span id="clean-output-readout" style="font-family:monospace;color:#15803d;">Clean Peak: 4.17 kW</span>
+              </div>
+              <svg viewBox="0 0 420 96" style="width:100%;height:92px;">
+                <line x1="24" y1="80" x2="404" y2="80" stroke="#cbd5e1" stroke-width="1.5" />
+                <path d="M 28 74 Q 180 54 398 14" stroke="#16a34a" stroke-width="3.5" fill="none" />
+                <circle id="dust-curve-dot" cx="205" cy="44" r="6" fill="#0b3b24" stroke="#4ade80" stroke-width="2.5" />
+                <text x="28" y="93" font-size="9" font-family="monospace" fill="#475569">35% Dust</text>
+                <text x="362" y="93" font-size="9" font-family="monospace" fill="#15803d" font-weight="bold">0% Clean</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="soft-card">
+            <h3 style="margin:0 0 10px;font-size:15px;font-weight:800;">Book EV Cleaning, Fault Check or Subscription Plan</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <button type="button" data-svc="EV Eco Panel Cleaning" data-price="₹499" data-plan="On-Demand Visit" class="svc-btn anim-btn action-dark">EV Cleaning · ₹499</button>
+              <button type="button" data-svc="Inverter Fault Diagnosis" data-price="₹399" data-plan="Diagnostic Ticket" class="svc-btn anim-btn action-light">Inverter Check · ₹399</button>
+              <button type="button" data-svc="Smart Annual AMC Plan" data-price="₹2,499/yr" data-plan="Active Subscription" class="svc-btn anim-gradient-flow anim-btn action-dark">Activate Smart AMC · ₹2,499/yr</button>
+            </div>
+            <div id="customer-jobs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER PAGE 3: PM SURYA GHAR: MUFT BIJLI YOJANA -->
+    <section id="cust-3" class="page-section anim-glass-card anim-fade-in-up">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+        <div>
+          <span class="badge-pill">Customer Page 03 · Government Rooftop Solar Scheme</span>
+          <h2 style="font-size:clamp(22px,3vw,32px);font-weight:800;margin:6px 0 0;">PM Surya Ghar: Muft Bijli Yojana</h2>
+        </div>
+        <a href="https://pmsuryaghar.gov.in/" target="_blank" rel="noopener noreferrer" class="anim-gradient-flow anim-btn action-dark">
+          Official Portal: pmsuryaghar.gov.in ↗
+        </a>
+      </div>
+
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <p style="font-size:14px;line-height:1.6;margin:0;opacity:0.86;">
+            Supports residential households adopting grid-connected rooftop solar for up to <strong>300 units of free electricity per month</strong>, with central financial assistance credited after DISCOM net-meter commissioning.
+          </p>
+          <div class="grid-3">
+            <div class="soft-card">
+              <span class="badge-pill">1 kW</span>
+              <div style="font-family:monospace;font-size:20px;font-weight:800;color:#15803d;margin-top:6px;">₹30,000</div>
+            </div>
+            <div class="soft-card">
+              <span class="badge-pill">2 kW</span>
+              <div style="font-family:monospace;font-size:20px;font-weight:800;color:#15803d;margin-top:6px;">₹60,000</div>
+            </div>
+            <div class="forest-card">
+              <span class="badge-pill" style="background:#4ade80;color:#052214;">3 kW+ Cap</span>
+              <div style="font-family:monospace;font-size:20px;font-weight:800;color:#86efac;margin-top:6px;">₹78,000</div>
+            </div>
+          </div>
+
+          <div class="soft-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label for="pm-kw-slider" style="font-size:12px;font-weight:800;">SELECT SYSTEM CAPACITY</label>
+              <strong id="pm-kw-val" style="font-family:monospace;font-size:16px;">3 kW</strong>
+            </div>
+            <input id="pm-kw-slider" type="range" min="1" max="10" step="1" value="3" />
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px;font-family:monospace;font-size:12px;font-weight:700;">
+              <span>Gross: <strong id="pm-gross">₹1,80,000</strong></span>
+              <span style="color:#15803d;">Subsidy*: <strong id="pm-sub">₹78,000</strong></span>
+              <span>Net Pay: <strong id="pm-net">₹1,02,000</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="soft-card">
+          <h3 style="margin:0 0 10px;font-size:17px;font-weight:800;">National Portal Application Steps</h3>
+          <div class="list-row"><strong>1. Consumer Registration</strong><span style="font-size:11px;">State, DISCOM &amp; Consumer Account No.</span></div>
+          <div class="list-row"><strong>2. Feasibility &amp; Vendor</strong><span style="font-size:11px;">Technical approval &amp; registered vendor selection</span></div>
+          <div class="list-row"><strong>3. Net-Meter Inspection</strong><span style="font-size:11px;">DISCOM verification &amp; commissioning certificate</span></div>
+          <div class="list-row"><strong>4. Subsidy Redemption</strong><span style="font-size:11px;">Bank account verification on portal for CFA credit</span></div>
+          <p style="margin:8px 0 0;font-size:11px;opacity:0.75;">
+            Educational guidance only; SolarConnect does not approve applications or guarantee subsidy payouts. Verify current terms on <strong>pmsuryaghar.gov.in</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       WORKSPACE B: SELLER / DISTRIBUTOR PORTAL
+       ===================================================================== -->
+  <main id="workspace-distributor" class="role-workspace hidden-role">
+
+    <section id="dist-1" class="page-section anim-glass-card anim-fade-in-up">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
+        <div>
+          <span class="badge-pill">Distributor Page 01 · Partner Identity &amp; Field OS</span>
+          <h1 style="font-size:clamp(26px,3.6vw,40px);margin:8px 0 0;font-weight:800;">Distributor Profile &amp; Operating System</h1>
+        </div>
+        <span class="badge-pill" style="background:#0b3b24;color:#86efac;font-family:monospace;">SOLARCONNECT OS v2.6 · VERIFIED</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="forest-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span class="badge-pill" style="background:#4ade80;color:#052214;">MNRE &amp; DISCOM Empanelled</span>
+            <span style="font-family:monospace;font-size:12px;color:#bbf7d0;">ID: DIST-LKO-094</span>
+          </div>
+          <h2 id="dist-profile-title" style="margin:0 0 6px;font-size:22px;">Awadh SunTech Solutions</h2>
+          <p id="dist-profile-zone" style="margin:0 0 16px;font-size:13px;color:#bbf7d0;">
+            Primary Hub: Gomti Nagar, Lucknow · Coverage Radius: 25 km
+          </p>
+
+          <div class="grid-3" style="gap:10px;">
+            <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:18px;">
+              <div style="font-size:10px;color:#bbf7d0;">PARTNER RATING</div>
+              <div style="font-family:monospace;font-size:18px;font-weight:800;">4.92 ★</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:18px;">
+              <div style="font-size:10px;color:#bbf7d0;">SLA RESPONSE</div>
+              <div style="font-family:monospace;font-size:18px;font-weight:800;">18 mins</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.1);padding:12px;border-radius:18px;">
+              <div style="font-size:10px;color:#bbf7d0;">REWORK RATE</div>
+              <div style="font-family:monospace;font-size:18px;font-weight:800;">0.4%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="soft-card">
+          <h3 style="margin:0 0 12px;font-size:17px;font-weight:800;">Operating System &amp; Field Dispatch Rules</h3>
+          <div class="list-row">
+            <div><strong>Route-Clustered EV Dispatch OS</strong><div style="font-size:11px;opacity:0.75;">Groups nearby cleaning &amp; survey jobs to cut travel cost</div></div>
+            <span class="badge-pill">Active</span>
+          </div>
+          <div class="list-row">
+            <div><strong>Standardized Quote Engine</strong><div style="font-size:11px;opacity:0.75;">Auto-formats panel, inverter, warranty &amp; net-meter scope</div></div>
+            <span class="badge-pill">Synced</span>
+          </div>
+          <div class="list-row">
+            <div><strong>EV-01 (2W) · EV-02 (3W) · EV-03 (Van)</strong><div style="font-size:11px;opacity:0.75;">Avg Fleet Battery SoC: 85% · Ready for dispatch</div></div>
+            <span class="badge-pill">3 Units Online</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dist-2" class="page-section anim-glass-card anim-fade-in-up">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
+        <div>
+          <span class="badge-pill">Distributor Page 02 · Customer Intelligence &amp; Traffic</span>
+          <h2 style="font-size:clamp(24px,3.2vw,34px);font-weight:800;margin:6px 0 0;">Active Users, Profile Visits &amp; Customer Requests</h2>
+        </div>
+        <span class="badge-pill" style="font-family:monospace;">LIVE TELEMETRY SYNC</span>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:22px;">
+        <div class="soft-card anim-hover-lift">
+          <div style="font-size:11px;font-weight:800;opacity:0.7;">ACTIVE USERS NOW</div>
+          <div style="font-family:monospace;font-size:26px;font-weight:800;color:#15803d;margin-top:4px;">42</div>
+          <div style="font-size:11px;color:#15803d;font-weight:700;">+18% in service zone</div>
+        </div>
+        <div class="soft-card anim-hover-lift">
+          <div style="font-size:11px;font-weight:800;opacity:0.7;">PROFILE VISITS (7D)</div>
+          <div style="font-family:monospace;font-size:26px;font-weight:800;color:#052214;margin-top:4px;">318</div>
+          <div style="font-size:11px;opacity:0.75;">64 quote comparisons</div>
+        </div>
+        <div class="soft-card anim-hover-lift">
+          <div style="font-size:11px;font-weight:800;opacity:0.7;">OPEN CUSTOMER JOBS</div>
+          <div id="kpi-open" style="font-family:monospace;font-size:26px;font-weight:800;color:#0b3b24;margin-top:4px;">2</div>
+          <div style="font-size:11px;opacity:0.75;">Surveys, cleanings &amp; AMCs</div>
+        </div>
+        <div class="soft-card anim-hover-lift">
+          <div style="font-size:11px;font-weight:800;opacity:0.7;">AMC RETENTION RATE</div>
+          <div style="font-family:monospace;font-size:26px;font-weight:800;color:#15803d;margin-top:4px;">91%</div>
+          <div style="font-size:11px;opacity:0.75;">Recurring annual plans</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="soft-card">
+          <h3 style="margin:0 0 12px;font-size:17px;font-weight:800;">Live Customer Requests (Dispatch EV or Complete)</h3>
+          <div id="provider-jobs"></div>
+        </div>
+
+        <div class="soft-card">
+          <h3 style="margin:0 0 12px;font-size:17px;font-weight:800;">Recent Customer Profile Visits</h3>
+          <div class="list-row">
+            <div><strong>Aarav Sharma · Gomti Nagar</strong><div style="font-size:11px;opacity:0.75;">Compared 4.0 kW TopCon Quote · 3 mins ago</div></div>
+            <span class="badge-pill">High Intent</span>
+          </div>
+          <div class="list-row">
+            <div><strong>Neha Verma · Indira Nagar</strong><div style="font-size:11px;opacity:0.75;">Checked PM Surya Ghar 3 kW Eligibility · 14 mins ago</div></div>
+            <span class="badge-pill">Quote Viewed</span>
+          </div>
+          <div class="list-row">
+            <div><strong>Greenview RWA · Hazratganj</strong><div style="font-size:11px;opacity:0.75;">Viewed 15 kW Society Solar + EV Package · 38 mins ago</div></div>
+            <span class="badge-pill">RWA Lead</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dist-3" class="page-section anim-glass-card anim-fade-in-up">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;">
+        <div>
+          <span class="badge-pill">Distributor Page 03 · Billing, Margins &amp; Live Catalog</span>
+          <h2 style="font-size:clamp(24px,3.2vw,34px);font-weight:800;margin:6px 0 0;">Billing Ledger &amp; Live Customer Catalog Publisher</h2>
+        </div>
+        <span class="badge-pill" style="font-family:monospace;">EST. MARGIN: <strong id="kpi-margin">₹18,450</strong></span>
+      </div>
+
+      <div class="soft-card" style="margin-bottom:20px;">
+        <h3 style="margin:0 0 6px;font-size:17px;font-weight:800;">Publish New Offer or Stock Update to Customer Portal</h3>
+        <p style="margin:0 0 12px;font-size:12px;opacity:0.78;">
+          Published items appear immediately in <strong>Customer → Sizing &amp; Quotes</strong> and on the <strong>City Navigation Map</strong>.
+        </p>
+        <form id="distributor-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;align-items:center;">
+          <input id="dist-name" class="pill-input" type="text" placeholder="Distributor Name" required />
+          <input id="dist-spec" class="pill-input" type="text" placeholder="Panel, Inverter &amp; Warranty" required />
+          <input id="dist-rate" class="pill-input" type="number" min="25000" max="150000" step="500" placeholder="Rate per kW in ₹ (e.g. 58500)" required />
+          <input id="dist-note" class="pill-input" type="text" placeholder="Area / Stock Update" />
+          <button type="submit" class="anim-gradient-flow anim-btn action-dark">+ Publish to Customer</button>
+        </form>
+      </div>
+
+      <div class="grid-2">
+        <div class="soft-card">
+          <h3 style="margin:0 0 12px;font-size:17px;font-weight:800;">Billing &amp; Settlement Summary</h3>
+          <div class="list-row">
+            <div><strong>INV-2026-084 · 4.0 kW Turnkey Commission</strong><div style="font-size:11px;opacity:0.75;">Gross: ₹2,38,000 · Platform Fee: 4.5%</div></div>
+            <span class="badge-pill">Settled · ₹10,710</span>
+          </div>
+          <div class="list-row">
+            <div><strong>INV-2026-085 · EV Cleaning Batch (6 Roofs)</strong><div style="font-size:11px;opacity:0.75;">Clustered EV-02 Route · Low energy cost</div></div>
+            <span class="badge-pill">Paid · ₹2,994</span>
+          </div>
+          <div class="list-row">
+            <div><strong>INV-2026-086 · Annual AMC Renewal</strong><div style="font-size:11px;opacity:0.75;">4 Scheduled Visits + Priority Inverter Triage</div></div>
+            <span class="badge-pill">Pending · ₹2,499</span>
+          </div>
+        </div>
+
+        <div class="forest-card">
+          <span class="badge-pill" style="background:#4ade80;color:#052214;">Unit Economics Snapshot</span>
+          <h3 style="margin:12px 0 8px;font-size:20px;">Contribution Margin &amp; Payouts</h3>
+          <p style="margin:0 0 14px;font-size:13px;color:#bbf7d0;line-height:1.55;">
+            Clustered EV routing lowers field dispatch cost per visit while keeping verified job documentation and warranty logs attached to your partner profile.
+          </p>
+          <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:13px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.16);">
+            <span>Monthly Billed: ₹4,82,000</span>
+            <span style="color:#86efac;">Next Payout: Tue</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       FLOATING CIRCULAR LAUNCHERS:
+       - LEFT UPPER: PROFILE (Above Map, disappears on scroll down, returns on scroll up / next section)
+       - LEFT LOWER: CITY MAP
+       - RIGHT LOWER: VAYU AI
+       ===================================================================== -->
+  <button id="btn-open-profile" type="button" aria-label="Open Profile & Subscriptions" title="Profile, Login & Active Subscriptions" class="floating-circle-btn anim-gradient-flow anim-btn">
+    <span id="profile-circle-initials" style="font-size:14px;">AS</span>
+    <span>Profile</span>
+  </button>
+
+  <button id="btn-open-map" type="button" aria-label="Open City Navigation Map" title="Open Nearby Distributor Map" class="floating-circle-btn anim-gradient-flow anim-btn anim-soft-scale-fluid">
+    <span style="font-size:15px;">◎</span>
+    <span>Map</span>
+  </button>
+
+  <button id="btn-open-ai" type="button" aria-label="Open Vayu AI" title="Ask Vayu AI" class="floating-circle-btn anim-gradient-flow anim-btn anim-soft-scale-fluid">
+    <span style="font-size:15px;">✦</span>
+    <span>Vayu</span>
+  </button>
+
+  <div id="overlay-backdrop" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       LEFT PROFILE DRAWER (ROUNDED BOXES, LOGIN/OUT, DELETE DETAILS & PLANS)
+       ===================================================================== -->
+  <aside id="profile-aside-drawer" class="left-slide-drawer" role="dialog" aria-label="Profile and Active Subscriptions">
+    <div class="drawer-head anim-gradient-flow">
+      <div>
+        <div style="font-weight:800;font-size:15px;">My SolarConnect Profile</div>
+        <div id="profile-drawer-status-sub" style="font-size:11px;opacity:0.92;">Signed In · Active Plans &amp; Account Controls</div>
+      </div>
+      <button id="btn-close-profile" type="button" aria-label="Close Profile" class="anim-btn" style="width:36px;height:36px;border-radius:9999px;background:rgba(255,255,255,0.22);color:#fff;font-weight:800;">✕</button>
+    </div>
+
+    <div class="drawer-scroll">
+      <div class="forest-card" style="padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <span id="prof-auth-badge" class="badge-pill" style="background:#4ade80;color:#052214;">Signed In</span>
+          <button id="btn-prof-auth-toggle" type="button" class="anim-btn" style="padding:6px 14px;border-radius:9999px;background:#ffffff;color:#052214;font-size:11px;font-weight:800;">Log Out</button>
+        </div>
+        <div id="prof-card-name" style="font-size:18px;font-weight:800;">Aarav Sharma</div>
+        <div id="prof-card-meta" style="font-size:12px;color:#bbf7d0;margin-top:2px;">aarav.sharma@solarconnect.in · Gomti Nagar, Lucknow</div>
+      </div>
+
+      <div class="profile-box-rounded">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:13px;">Account &amp; Rooftop Details</strong>
+          <span id="prof-roof-pill" class="badge-pill">Residential · 420 sq.ft</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="prof-input-name" class="pill-input" type="text" value="Aarav Sharma" placeholder="Full Name" />
+          <input id="prof-input-contact" class="pill-input" type="text" value="aarav.sharma@solarconnect.in" placeholder="Email or Phone" />
+          <input id="prof-input-city" class="pill-input" type="text" value="Gomti Nagar, Lucknow" placeholder="Locality / Pincode" />
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+          <button type="button" data-ptype="Residential" class="prof-ptype-btn anim-btn action-dark">Home Roof</button>
+          <button type="button" data-ptype="Society" class="prof-ptype-btn anim-btn action-light">Society / RWA</button>
+          <button type="button" data-ptype="Solar + EV" class="prof-ptype-btn anim-btn action-light">Solar + EV</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(11,59,36,0.08);">
+          <button id="btn-save-profile" type="button" class="anim-btn action-dark">Save Details</button>
+          <button id="btn-delete-profile" type="button" class="anim-btn action-danger-soft">Delete My Details</button>
+        </div>
+      </div>
+
+      <div class="profile-box-rounded">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:13px;">Active Subscription Plans &amp; Services</strong>
+          <span id="prof-sub-count" class="badge-pill">2 Active</span>
+        </div>
+        <div id="prof-subscriptions-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       LEFT REALISTIC INTERACTIVE CITY NAVIGATION MAP DRAWER
+       ===================================================================== -->
+  <aside id="map-aside-drawer" class="left-slide-drawer" role="dialog" aria-label="Interactive Solar Navigation Map">
+    <div class="drawer-head anim-gradient-flow">
+      <div>
+        <div style="font-weight:800;font-size:15px;">SolarConnect · City Navigation Map</div>
+        <div style="font-size:11px;opacity:0.92;">Drag to pan · Search area · Tap Route for live path &amp; ETA</div>
+      </div>
+      <button id="btn-close-map" type="button" aria-label="Close Map" class="anim-btn" style="width:36px;height:36px;border-radius:9999px;background:rgba(255,255,255,0.22);color:#fff;font-weight:800;">✕</button>
+    </div>
+
+    <div class="drawer-scroll">
+      <form id="map-search-form" style="display:flex;gap:8px;">
+        <input
+          id="map-location-input"
+          class="pill-input"
+          style="flex:1;"
+          type="text"
+          value="Gomti Nagar, Lucknow"
+          placeholder="Search locality, city, or pincode..."
+        />
+        <button type="submit" class="anim-btn action-dark">Search</button>
+        <button id="btn-use-gps" type="button" title="Use My GPS Location" class="anim-btn action-light">GPS</button>
+      </form>
+
+      <div class="nav-canvas-circle">
+        <canvas id="solar-city-canvas" width="286" height="286"></canvas>
+        <div class="map-zoom-controls" aria-label="Map Zoom Controls">
+          <button id="btn-map-zoom-in" type="button" class="map-zoom-btn" title="Zoom In">+</button>
+          <button id="btn-map-zoom-out" type="button" class="map-zoom-btn" title="Zoom Out">−</button>
+          <button id="btn-map-center" type="button" class="map-zoom-btn" title="Recenter Map">⌖</button>
+        </div>
+      </div>
+
+      <div id="nav-route-banner" class="route-banner">
+        <span id="nav-route-text">Tap "Route" on any distributor below to trace live path &amp; ETA.</span>
+        <span id="map-area-label" class="badge-pill" style="flex-shrink:0;">GOMTI NAGAR</span>
+      </div>
+
+      <div id="map-distributors-list"></div>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       RIGHT VAYU AI POP-UP DRAWER
+       ===================================================================== -->
+  <aside id="ai-drawer" role="dialog" aria-label="Vayu AI Assistant">
+    <div class="drawer-head anim-gradient-flow">
+      <div>
+        <div style="font-weight:800;font-size:15px;">Vayu · Solar &amp; EV Assistant</div>
+        <div id="vayu-context-sub" style="font-size:11px;opacity:0.92;">Customer · Sizing &amp; Quotes</div>
+      </div>
+      <button id="btn-close-ai" type="button" aria-label="Close Vayu AI" class="anim-btn" style="width:36px;height:36px;border-radius:9999px;background:rgba(255,255,255,0.22);color:#fff;font-weight:800;">✕</button>
+    </div>
+
+    <div id="ai-msgs" class="drawer-scroll">
+      <div class="msg-bot">
+        Hello! I am <strong>Vayu</strong>. Ask about solar sizing, PM Surya Ghar subsidies, 3D dust/weather monitoring, your circular Profile &amp; subscriptions, or the City Navigation Map.
+      </div>
+    </div>
+
+    <div style="padding:8px 14px;background:#ffffff;border-top:1px solid rgba(11,59,36,0.06);">
+      <div style="font-size:10px;font-weight:800;opacity:0.65;margin-bottom:5px;">QUESTIONS YOU CAN ASK VAYU:</div>
+      <div id="ai-cross-questions" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+    </div>
+
+    <form id="ai-form" style="padding:10px 12px;display:flex;gap:8px;background:#ffffff;border-top:1px solid rgba(11,59,36,0.08);">
+      <input id="ai-input" class="pill-input" style="flex:1;" type="text" placeholder="Ask Vayu about solar, profile, plans, or map..." autocomplete="off" />
+      <button type="submit" class="anim-btn action-dark">Send</button>
+    </form>
+  </aside>
+
+  <div id="toast" class="anim-slide-in-up"></div>
+
+  <script>
+    (function () {
+      const state = {
+        role: "customer",
+        activeSection: "cust-1",
+        isLoggedIn: true,
+        custName: "Aarav Sharma",
+        custContact: "aarav.sharma@solarconnect.in",
+        custCity: "Gomti Nagar, Lucknow",
+        propType: "Residential",
+        bill: 4500,
+        hour: 13,
+        weather: "day",
+        tilt: 26,
+        yaw: -12,
+        dust: 18,
+        pmKw: 3,
+        userLocation: "Gomti Nagar, Lucknow",
+        selectedDistIdx: 0,
+        bulletin: "N-Type TOPCon modules available across Gomti Nagar & Lucknow zones.",
+        subscriptions: [
+          {
+            id: "SUB-01",
+            name: "Smart Annual AMC Plan",
+            price: "₹2,499/yr",
+            badge: "Active Subscription",
+            detail: "4 EV Panel Cleanings + Priority Inverter Check · Valid till Dec 2027"
+          },
+          {
+            id: "SUB-02",
+            name: "Live 3D Cloud Telemetry",
+            price: "Included",
+            badge: "Active Plan",
+            detail: "Real-time kW monitoring, dust alerts & weather forecast sync"
+          }
+        ],
+        providers: [
+          {
+            name: "Awadh SunTech Solutions",
+            area: "Gomti Nagar · 1.6 km",
+            tag: "Verified Distributor",
+            rating: "4.9 ★",
+            spec: "TopCon Bifacial · Hybrid Inverter · 25-Yr Perf. / 5-Yr Service",
+            rate: 59500,
+            distKm: 1.6
+          },
+          {
+            name: "Ganga Grid & Roof Energy",
+            area: "Indira Nagar · 3.1 km",
+            tag: "Residential & RWA",
+            rating: "4.8 ★",
+            spec: "Mono PERC / TopCon · Smart Inverter · 25-Yr Perf. / AMC Ready",
+            rate: 56800,
+            distKm: 3.1
+          },
+          {
+            name: "Triveni CleanPower Systems",
+            area: "Hazratganj · 4.4 km",
+            tag: "EV Care Partner",
+            rating: "4.9 ★",
+            spec: "N-Type TOPCon · Cloud Inverter · 25-Yr Perf. / Priority EV Care",
+            rate: 61200,
+            distKm: 4.4
+          }
+        ],
+        jobs: [
+          { id: "JOB-101", title: "EV Eco Panel Cleaning", meta: "EV-02 (3W) · ₹499", status: "EV En Route · 14 mins", done: false, margin: 320 },
+          { id: "JOB-102", title: "Rooftop Site Survey", meta: "EV-01 (2W) · 4.0 kW", status: "Survey Scheduled", done: false, margin: 18130 }
+        ]
+      };
+
+      const PROP_META = {
+        Residential: { roof: "420 sq.ft", mult: 1.0, bill: 4500 },
+        Society: { roof: "2,400 sq.ft", mult: 1.35, bill: 12500 },
+        "Solar + EV": { roof: "540 sq.ft", mult: 1.15, bill: 6500 }
+      };
+
+      const BASE_PROMPTS = [
+        "Open my Profile & active subscription plans",
+        "PM Surya Ghar subsidy for 3 kW?",
+        "How does dust drop affect power?",
+        "Open map & show nearby distributors"
+      ];
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      // Cross-browser rounded rectangle helper for Canvas
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      // ===================================================================
+      // 1. ROLE SWITCHER (CUSTOMER vs. SELLER / DISTRIBUTOR)
+      // ===================================================================
+      function setRole(newRole) {
+        state.role = newRole;
+        const isCust = newRole === "customer";
+
+        document.getElementById("switch-to-customer").classList.toggle("active", isCust);
+        document.getElementById("switch-to-distributor").classList.toggle("active", !isCust);
+
+        document.getElementById("nav-customer").classList.toggle("hidden-role", !isCust);
+        document.getElementById("workspace-customer").classList.toggle("hidden-role", !isCust);
+
+        document.getElementById("nav-distributor").classList.toggle("hidden-role", isCust);
+        document.getElementById("workspace-distributor").classList.toggle("hidden-role", isCust);
+
+        document.getElementById("btn-open-profile").style.display = isCust ? "flex" : "none";
+
+        state.activeSection = isCust ? "cust-1" : "dist-1";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        renderCrossQuestions();
+        toast(isCust ? "Switched to Customer Portal" : "Switched to Seller / Distributor Hub");
+      }
+
+      document.getElementById("switch-to-customer").addEventListener("click", () => setRole("customer"));
+      document.getElementById("switch-to-distributor").addEventListener("click", () => setRole("distributor"));
+
+      // ===================================================================
+      // 2. CALCULATIONS & RENDERING
+      // ===================================================================
+      function getKw() {
+        const m = PROP_META[state.propType] || PROP_META.Residential;
+        return Math.max(1.5, Math.round(((state.bill / 1150) * m.mult) * 2) / 2);
+      }
+
+      function getPmSubsidy(kw) {
+        if (kw <= 1) return 30000;
+        if (kw <= 2) return 60000;
+        return 78000;
+      }
+
+      function getWeatherMultiplier() {
+        if (state.weather === "night") return 0.0;
+        if (state.weather === "rain") return 0.28;
+        const sun = state.hour >= 6 && state.hour <= 18 ? Math.sin(((state.hour - 6) / 12) * Math.PI) : 0.15;
+        return Math.max(0.15, sun);
+      }
+
+      function renderProfileDrawer() {
+        const meta = PROP_META[state.propType] || PROP_META.Residential;
+        const initials = state.isLoggedIn && state.custName
+          ? state.custName.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()
+          : "👤";
+
+        document.getElementById("profile-circle-initials").textContent = initials;
+        document.getElementById("prof-auth-badge").textContent = state.isLoggedIn ? "Signed In" : "Logged Out · Guest";
+        document.getElementById("btn-prof-auth-toggle").textContent = state.isLoggedIn ? "Log Out" : "Sign In";
+        document.getElementById("profile-drawer-status-sub").textContent = state.isLoggedIn
+          ? "Signed In · Active Plans & Account Controls"
+          : "Guest Session · Click Sign In to restore profile";
+
+        document.getElementById("prof-card-name").textContent = state.isLoggedIn
+          ? (state.custName || "Homeowner")
+          : "Guest Visitor";
+        document.getElementById("prof-card-meta").textContent = state.isLoggedIn
+          ? `${state.custContact || "No email set"} · ${state.custCity || "Location not set"}`
+          : "Details cleared or signed out — enter details below to sign in";
+
+        document.getElementById("prof-roof-pill").textContent = `${state.propType} · ${meta.roof}`;
+        document.querySelectorAll(".prof-ptype-btn").forEach((b) => {
+          const active = b.dataset.ptype === state.propType;
+          b.classList.toggle("action-dark", active);
+          b.classList.toggle("action-light", !active);
+        });
+
+        document.getElementById("prof-sub-count").textContent = `${state.subscriptions.length} Active`;
+        const subBox = document.getElementById("prof-subscriptions-list");
+        subBox.innerHTML = state.subscriptions.length
+          ? state.subscriptions.map((sub, idx) => `
+              <div class="list-row" style="margin-bottom:8px;">
+                <div style="flex:1;min-width:170px;">
+                  <div style="font-weight:800;font-size:12px;">${sub.name} · <span style="color:#15803d;font-family:monospace;">${sub.price}</span></div>
+                  <div style="font-size:11px;opacity:0.75;margin-top:2px;">${sub.detail}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="badge-pill">${sub.badge}</span>
+                  <button type="button" data-sub-idx="${idx}" class="remove-sub-btn anim-btn action-danger-soft" title="Cancel / Remove Plan">Remove</button>
+                </div>
+              </div>`).join("")
+          : `<p style="margin:0;font-size:12px;opacity:0.72;">No active subscription plans right now. Activate Smart AMC or book EV cleaning on Page 2.</p>`;
+
+        subBox.querySelectorAll(".remove-sub-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const removed = state.subscriptions.splice(Number(btn.dataset.subIdx), 1);
+            renderProfileDrawer();
+            if (removed[0]) toast(`Removed "${removed[0].name}"`);
+          });
+        });
+      }
+
+      function renderAll() {
+        const kw = getKw();
+        const save = Math.round(state.bill * 0.86);
+        const sub = getPmSubsidy(kw);
+        const netLakhs = ((kw * 59000 - sub) / 100000).toFixed(2);
+
+        document.getElementById("bill-slider").value = state.bill;
+        document.getElementById("bill-label").textContent = `₹${state.bill.toLocaleString("en-IN")} / mo`;
+        document.getElementById("out-kw").textContent = `${kw.toFixed(1)} kW`;
+        document.getElementById("out-save").textContent = `₹${save.toLocaleString("en-IN")}/mo`;
+        document.getElementById("out-net").textContent = `₹${netLakhs}L`;
+        document.getElementById("bulletin-bar").textContent = `Live Stock Note: ${state.bulletin}`;
+
+        const qBox = document.getElementById("quotes-container");
+        qBox.innerHTML = state.providers.map((p) => {
+          const total = Math.round(kw * p.rate).toLocaleString("en-IN");
+          return `
+            <div class="soft-card anim-hover-lift">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="badge-pill">${p.tag}</span>
+                <strong style="color:#15803d;font-family:monospace;font-size:13px;">${p.rating}</strong>
+              </div>
+              <h4 style="margin:10px 0 4px;font-size:17px;font-weight:800;">${p.name}</h4>
+              <div style="font-size:11px;color:#15803d;font-weight:700;margin-bottom:8px;">${p.area}</div>
+              <p style="font-size:12px;opacity:0.82;line-height:1.5;margin:0 0 14px;">${p.spec}</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-family:monospace;font-size:18px;">₹${total}</strong>
+                <button type="button" data-prov="${p.name}" class="book-q anim-btn action-dark">Book Survey</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        qBox.querySelectorAll(".book-q").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            addJob(`Site Survey (${btn.dataset.prov})`, `EV-01 (2W) · ${kw.toFixed(1)} kW`, "Survey Requested", 15000);
+            toast(`Survey booked with ${btn.dataset.prov}`);
+          });
+        });
+
+        // 3D & Weather
+        const wMult = getWeatherMultiplier();
+        const tiltEff = 1 - Math.abs(state.tilt - 27) * 0.004;
+        const dustFactor = Math.max(0.55, 1 - state.dust / 100);
+        const cleanOutputKw = +(kw * 0.96 * tiltEff).toFixed(2);
+        const liveOutputKw = +(cleanOutputKw * wMult * dustFactor).toFixed(2);
+        const cleanGainPct = Math.round(((1 / dustFactor) - 1) * 100);
+
+        const homeLoad = state.weather === "night" ? 1.8 : 1.1;
+        const evOut = liveOutputKw > 1.6 ? +(liveOutputKw - homeLoad).toFixed(1) : 0;
+        const hrText = state.hour === 12 ? "12:00 PM" : state.hour > 12 ? `${state.hour - 12}:00 PM` : `${state.hour}:00 AM`;
+
+        document.getElementById("time-slider").value = state.hour;
+        document.getElementById("time-badge").textContent = `${hrText} · ${state.weather.toUpperCase()}`;
+        document.getElementById("svg-solar").textContent = `${liveOutputKw.toFixed(1)} kW`;
+        document.getElementById("svg-home").textContent = `${homeLoad.toFixed(1)} kW`;
+        document.getElementById("svg-ev").textContent = evOut > 0 ? `${evOut.toFixed(1)} kW` : "Standby";
+
+        const stage = document.getElementById("solar-3d-stage");
+        stage.classList.remove("mode-day", "mode-night", "mode-rain");
+        stage.classList.add(`mode-${state.weather}`);
+
+        document.querySelectorAll(".weather-pill").forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.weather === state.weather);
+        });
+
+        document.getElementById("tilt-slider").value = state.tilt;
+        document.getElementById("yaw-slider").value = state.yaw;
+        document.getElementById("tilt-val").textContent = `${state.tilt}°`;
+        document.getElementById("yaw-val").textContent = `${state.yaw}°`;
+        document.getElementById("house-3d-wrapper").style.transform = `rotateX(${state.tilt + 4}deg) rotateZ(${state.yaw}deg)`;
+        document.getElementById("house-3d-kw").textContent = `${liveOutputKw.toFixed(2)} kW`;
+
+        const irr = state.weather === "night" ? 0 : state.weather === "rain" ? 210 : Math.round(920 * wMult);
+        document.getElementById("weather-status-badge").textContent = `${state.weather.toUpperCase()} · ${irr} W/m²`;
+
+        document.getElementById("dust-slider").value = state.dust;
+        document.getElementById("dust-label").textContent = `${state.dust}% dust · ${liveOutputKw.toFixed(2)} kW`;
+        document.getElementById("dust-gain-badge").textContent = `Clean Gain: +${cleanGainPct}% output`;
+        document.getElementById("clean-output-readout").textContent = `Clean Peak: ${cleanOutputKw.toFixed(2)} kW`;
+
+        const progressClean = 1 - Math.min(35, Math.max(0, state.dust)) / 35;
+        const dotEl = document.getElementById("dust-curve-dot");
+        dotEl.setAttribute("cx", String(Math.round(28 + progressClean * 370)));
+        dotEl.setAttribute("cy", String(Math.round(74 - progressClean * 60)));
+
+        // PM Surya Ghar
+        const pmGross = state.pmKw * 60000;
+        const pmSub = getPmSubsidy(state.pmKw);
+        const pmNet = Math.max(0, pmGross - pmSub);
+        document.getElementById("pm-kw-slider").value = state.pmKw;
+        document.getElementById("pm-kw-val").textContent = `${state.pmKw} kW`;
+        document.getElementById("pm-gross").textContent = `₹${pmGross.toLocaleString("en-IN")}`;
+        document.getElementById("pm-sub").textContent = `₹${pmSub.toLocaleString("en-IN")}`;
+        document.getElementById("pm-net").textContent = `₹${pmNet.toLocaleString("en-IN")}`;
+
+        // Jobs & KPIs
+        const openJobs = state.jobs.filter((j) => !j.done);
+        const marginSum = state.jobs.reduce((acc, j) => acc + j.margin, 0);
+        document.getElementById("kpi-open").textContent = String(openJobs.length);
+        document.getElementById("kpi-margin").textContent = `₹${marginSum.toLocaleString("en-IN")}`;
+
+        document.getElementById("customer-jobs").innerHTML = state.jobs.map((j) => `
+          <div class="list-row">
+            <div>
+              <div style="font-weight:800;font-size:13px;">${j.id} · ${j.title}</div>
+              <div style="font-size:11px;opacity:0.75;">${j.meta}</div>
+            </div>
+            <span class="badge-pill">${j.status}</span>
+          </div>`).join("");
+
+        const pBox = document.getElementById("provider-jobs");
+        pBox.innerHTML = state.jobs.map((j) => `
+          <div class="list-row">
+            <div>
+              <div style="font-weight:800;font-size:13px;">${j.id} · ${j.title}</div>
+              <div style="font-size:11px;opacity:0.75;">${state.custName || "Customer"} · ${state.userLocation} (${j.status})</div>
+            </div>
+            ${j.done
+              ? `<span class="badge-pill">Completed</span>`
+              : `<button type="button" data-id="${j.id}" class="adv-job anim-btn action-dark">${j.status.includes("En Route") ? "Complete Job" : "Dispatch EV"}</button>`
+            }
+          </div>`).join("");
+
+        pBox.querySelectorAll(".adv-job").forEach((b) => {
+          b.addEventListener("click", () => {
+            const job = state.jobs.find((x) => x.id === b.dataset.id);
+            if (!job) return;
+            if (!job.status.includes("En Route")) {
+              job.status = "EV En Route · 10 mins";
+              toast(`${job.id}: EV technician dispatched`);
+            } else {
+              job.status = "Completed · Verified";
+              job.done = true;
+              toast(`${job.id}: Job completed`);
+            }
+            renderAll();
+          });
+        });
+
+        renderProfileDrawer();
+        renderCityNavigationMap();
+        renderCrossQuestions();
+      }
+
+      // ===================================================================
+      // 3. PROFILE DRAWER ACTIONS
+      // ===================================================================
+      document.getElementById("btn-prof-auth-toggle").addEventListener("click", () => {
+        state.isLoggedIn = !state.isLoggedIn;
+        if (state.isLoggedIn && !state.custName) {
+          state.custName = document.getElementById("prof-input-name").value.trim() || "Aarav Sharma";
+          state.custContact = document.getElementById("prof-input-contact").value.trim() || "aarav.sharma@solarconnect.in";
+          state.custCity = document.getElementById("prof-input-city").value.trim() || "Gomti Nagar, Lucknow";
+        }
+        renderAll();
+        toast(state.isLoggedIn ? `Signed in as ${state.custName}` : "Logged out cleanly");
+      });
+
+      document.getElementById("btn-save-profile").addEventListener("click", () => {
+        state.custName = document.getElementById("prof-input-name").value.trim() || "Aarav Sharma";
+        state.custContact = document.getElementById("prof-input-contact").value.trim() || "aarav@solarconnect.in";
+        state.custCity = document.getElementById("prof-input-city").value.trim() || "Gomti Nagar, Lucknow";
+        state.userLocation = state.custCity;
+        state.isLoggedIn = true;
+        document.getElementById("map-location-input").value = state.userLocation;
+        renderAll();
+        toast("Profile details saved");
+      });
+
+      document.getElementById("btn-delete-profile").addEventListener("click", () => {
+        state.isLoggedIn = false;
+        state.custName = "";
+        state.custContact = "";
+        state.custCity = "";
+        state.subscriptions = [];
+        document.getElementById("prof-input-name").value = "";
+        document.getElementById("prof-input-contact").value = "";
+        document.getElementById("prof-input-city").value = "";
+        renderAll();
+        toast("Personal details & subscriptions deleted");
+      });
+
+      document.querySelectorAll(".prof-ptype-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.propType = btn.dataset.ptype;
+          state.bill = (PROP_META[state.propType] || PROP_META.Residential).bill;
+          renderAll();
+          toast(`Property set to ${state.propType}`);
+        });
+      });
+
+      // ===================================================================
+      // 4. REALISTIC CITY NAVIGATION MAP ENGINE (HTML5 CANVAS + PAN/ZOOM)
+      // ===================================================================
+      const mapView = {
+        panX: 0,
+        panY: 0,
+        zoom: 1,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        pulsePhase: 0
+      };
+
+      const PIN_OFFSETS = [
+        { dx: 66, dy: -52, distKm: 1.6 },
+        { dx: -72, dy: -38, distKm: 3.1 },
+        { dx: 54, dy: 64, distKm: 4.4 },
+        { dx: -62, dy: 58, distKm: 5.2 }
+      ];
+
+      function selectCityRoute(idx) {
+        const safeIdx = Math.max(0, Math.min(state.providers.length - 1, idx));
+        state.selectedDistIdx = safeIdx;
+        const p = state.providers[safeIdx];
+        const distKm = Number(p.distKm || PIN_OFFSETS[safeIdx % PIN_OFFSETS.length].distKm).toFixed(1);
+        const etaMins = Math.max(5, Math.round(Number(distKm) * 3.1));
+
+        document.getElementById("nav-route-text").textContent =
+          `Route to ${p.name}: ${distKm} km · ~${etaMins} mins`;
+        renderCityNavigationMap();
+        toast(`Route set to ${p.name} (${distKm} km)`);
+      }
+
+      function renderCityNavigationMap() {
+        const canvas = document.getElementById("solar-city-canvas");
+        const listEl = document.getElementById("map-distributors-list");
+        const shortLoc = state.userLocation.split(",")[0].trim() || "Gomti Nagar";
+
+        document.getElementById("map-area-label").textContent = shortLoc.toUpperCase();
+
+        if (listEl) {
+          listEl.innerHTML = state.providers.map((p, idx) => {
+            const distKm = Number(p.distKm || PIN_OFFSETS[idx % PIN_OFFSETS.length].distKm).toFixed(1);
+            const activeBadge = idx === state.selectedDistIdx ? " · Selected" : "";
+            return `
+              <div class="list-row">
+                <div>
+                  <div style="font-weight:800;font-size:13px;">${p.name}${activeBadge}</div>
+                  <div style="font-size:11px;color:#15803d;font-weight:700;">${distKm} km from ${shortLoc} · ₹${p.rate.toLocaleString("en-IN")}/kW</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" data-idx="${idx}" class="route-dist-btn anim-btn action-light">Route</button>
+                  <button type="button" data-prov="${p.name}" class="map-book-btn anim-btn action-dark">Book</button>
+                </div>
+              </div>`;
+          }).join("");
+
+          listEl.querySelectorAll(".route-dist-btn").forEach((btn) => {
+            btn.addEventListener("click", () => selectCityRoute(Number(btn.dataset.idx)));
+          });
+
+          listEl.querySelectorAll(".map-book-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              addJob(`Site Survey (${btn.dataset.prov})`, `EV-01 (2W) · ${getKw().toFixed(1)} kW`, "Survey Requested", 15000);
+              toast(`Survey booked with ${btn.dataset.prov}`);
+            });
+          });
+        }
+
+        if (!canvas || typeof canvas.getContext !== "function") return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2 + mapView.panX;
+        const cy = h / 2 + mapView.panY;
+        const z = mapView.zoom;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // City ground
+        ctx.fillStyle = "#f1f8f3";
+        ctx.fillRect(0, 0, w, h);
+
+        // Green parks
+        ctx.fillStyle = "#c8f2d4";
+        drawRoundedRect(ctx, cx - 115 * z, cy - 92 * z, 54 * z, 38 * z, 10 * z);
+        ctx.fill();
+        drawRoundedRect(ctx, cx + 52 * z, cy - 88 * z, 64 * z, 42 * z, 10 * z);
+        ctx.fill();
+        drawRoundedRect(ctx, cx - 108 * z, cy + 48 * z, 68 * z, 40 * z, 10 * z);
+        ctx.fill();
+
+        // City building blocks
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#d1e7dd";
+        ctx.lineWidth = 1;
+        [
+          [-52, -52, 42, 34],
+          [12, -52, 44, 34],
+          [-52, 14, 42, 36],
+          [12, 14, 44, 36]
+        ].forEach(([bx, by, bw, bh]) => {
+          drawRoundedRect(ctx, cx + bx * z, cy + by * z, bw * z, bh * z, 8 * z);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Secondary streets
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(4, 6 * z);
+        [-58, 0, 58].forEach((offset) => {
+          ctx.beginPath();
+          ctx.moveTo(0, cy + offset * z);
+          ctx.lineTo(w, cy + offset * z);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(cx + offset * z, 0);
+          ctx.lineTo(cx + offset * z, h);
+          ctx.stroke();
+        });
+
+        // Main arterial road
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = Math.max(5, 7 * z);
+        ctx.beginPath();
+        ctx.moveTo(0, cy - 12 * z);
+        ctx.lineTo(w, cy + 16 * z);
+        ctx.stroke();
+
+        // Street label
+        ctx.fillStyle = "#14532d";
+        ctx.font = "bold 9px sans-serif";
+        ctx.fillText(
+          `${shortLoc} Rd`,
+          Math.max(14, Math.min(w - 78, cx - 32 * z)),
+          Math.max(18, Math.min(h - 14, cy - 16 * z))
+        );
+
+        // Animated dashed route curve to selected distributor
+        const activeIdx = Math.max(0, Math.min(state.providers.length - 1, state.selectedDistIdx));
+        const activeSpot = PIN_OFFSETS[activeIdx % PIN_OFFSETS.length];
+        const targetX = cx + activeSpot.dx * z;
+        const targetY = cy + activeSpot.dy * z;
+        const midX = (cx + targetX) / 2;
+        const midY = Math.min(cy, targetY) - 18 * z;
+
+        ctx.save();
+        ctx.strokeStyle = "#0b3b24";
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -mapView.pulsePhase * 14;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.quadraticCurveTo(midX, midY, targetX, targetY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Distributor pins
+        state.providers.forEach((p, idx) => {
+          const spot = PIN_OFFSETS[idx % PIN_OFFSETS.length];
+          const px = cx + spot.dx * z;
+          const py = cy + spot.dy * z;
+          const isSelected = idx === activeIdx;
+
+          ctx.beginPath();
+          ctx.arc(px, py, isSelected ? 10 : 7, 0, Math.PI * 2);
+          ctx.fillStyle = isSelected ? "#16a34a" : "#0b3b24";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          ctx.fillStyle = "#052214";
+          ctx.font = "bold 9px sans-serif";
+          ctx.fillText(p.name.split(" ")[0], px + 10, py + 3);
+        });
+
+        // Pulsing user location beacon
+        const beaconRadius = 9 + ((mapView.pulsePhase % 1) * 10);
+        ctx.beginPath();
+        ctx.arc(cx, cy, beaconRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(22, 163, 74, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+        ctx.fillStyle = "#16a34a";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#052214";
+        ctx.stroke();
+
+        ctx.fillStyle = "#052214";
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText("You", cx - 10, cy - 12);
+      }
+
+      function searchCityLocation(rawQuery) {
+        const q = String(rawQuery || "").trim();
+        if (!q) return;
+        state.userLocation = q;
+        mapView.panX = 0;
+        mapView.panY = 0;
+        const shortCity = q.split(",")[0].trim();
+
+        state.providers.forEach((p, idx) => {
+          const km = Number((1.2 + idx * 1.3).toFixed(1));
+          p.distKm = km;
+          p.area = `${shortCity} Zone ${idx + 1} · ${km} km`;
+        });
+        state.bulletin = `Navigation map updated for ${q} — verified distributors mapped.`;
+        selectCityRoute(0);
+        renderAll();
+      }
+
+      (function bindMapCanvasInteractions() {
+        const canvas = document.getElementById("solar-city-canvas");
+        if (!canvas) return;
+
+        canvas.addEventListener("pointerdown", (e) => {
+          mapView.dragging = true;
+          mapView.lastX = e.clientX;
+          mapView.lastY = e.clientY;
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!mapView.dragging) return;
+          mapView.panX += e.clientX - mapView.lastX;
+          mapView.panY += e.clientY - mapView.lastY;
+          mapView.lastX = e.clientX;
+          mapView.lastY = e.clientY;
+          renderCityNavigationMap();
+        });
+
+        window.addEventListener("pointerup", () => {
+          mapView.dragging = false;
+        });
+
+        document.getElementById("btn-map-zoom-in").addEventListener("click", () => {
+          mapView.zoom = Math.min(1.65, +(mapView.zoom + 0.15).toFixed(2));
+          renderCityNavigationMap();
+        });
+
+        document.getElementById("btn-map-zoom-out").addEventListener("click", () => {
+          mapView.zoom = Math.max(0.75, +(mapView.zoom - 0.15).toFixed(2));
+          renderCityNavigationMap();
+        });
+
+        document.getElementById("btn-map-center").addEventListener("click", () => {
+          mapView.panX = 0;
+          mapView.panY = 0;
+          mapView.zoom = 1;
+          renderCityNavigationMap();
+          toast("Map recentered");
+        });
+
+        setInterval(() => {
+          mapView.pulsePhase = (mapView.pulsePhase + 0.04) % 100;
+          if (document.getElementById("map-aside-drawer").classList.contains("open")) {
+            renderCityNavigationMap();
+          }
+        }, 70);
+      })();
+
+      function addJob(title, meta, status, margin) {
+        state.jobs.unshift({
+          id: `JOB-${Math.floor(200 + Math.random() * 700)}`,
+          title, meta, status, done: false, margin
+        });
+        renderAll();
+      }
+
+      // ===================================================================
+      // 5. SLIDERS, BOOKINGS & DISTRIBUTOR PUBLISHER
+      // ===================================================================
+      document.getElementById("bill-slider").addEventListener("input", (e) => { state.bill = Number(e.target.value); renderAll(); });
+      document.getElementById("time-slider").addEventListener("input", (e) => {
+        state.hour = Number(e.target.value);
+        state.weather = state.hour < 6 || state.hour > 18 ? "night" : "day";
+        renderAll();
+      });
+
+      document.querySelectorAll(".weather-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.weather = btn.dataset.weather;
+          if (state.weather === "rain") {
+            state.dust = Math.max(0, state.dust - 10);
+            toast("Rain mode active: rainwash lowers panel dust!");
+          } else if (state.weather === "night") {
+            state.hour = 20;
+          } else if (state.hour < 6 || state.hour > 18) {
+            state.hour = 13;
+          }
+          renderAll();
+        });
+      });
+
+      document.getElementById("tilt-slider").addEventListener("input", (e) => { state.tilt = Number(e.target.value); renderAll(); });
+      document.getElementById("yaw-slider").addEventListener("input", (e) => { state.yaw = Number(e.target.value); renderAll(); });
+      document.getElementById("dust-slider").addEventListener("input", (e) => { state.dust = Number(e.target.value); renderAll(); });
+      document.getElementById("pm-kw-slider").addEventListener("input", (e) => { state.pmKw = Number(e.target.value); renderAll(); });
+
+      document.getElementById("btn-ocr").addEventListener("click", () => {
+        const bills = [5500, 7500, 9500, 4500];
+        state.bill = bills[(bills.indexOf(state.bill) + 1) % bills.length];
+        renderAll();
+        toast(`AI OCR extracted ₹${state.bill.toLocaleString("en-IN")}/mo bill`);
+      });
+
+      document.querySelectorAll(".svc-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const svc = btn.dataset.svc;
+          const price = btn.dataset.price;
+          const planLabel = btn.dataset.plan || "Active Plan";
+          if (svc.toLowerCase().includes("clean")) state.dust = 1;
+
+          addJob(svc, `EV-02 · ${price}`, "EV Dispatched · 18 mins", svc.toLowerCase().includes("clean") ? 320 : 650);
+          state.subscriptions.unshift({
+            id: `SUB-${Math.floor(10 + Math.random() * 89)}`,
+            name: svc,
+            price,
+            badge: planLabel,
+            detail: "Booked via Customer Portal · EV field unit assigned"
+          });
+          renderProfileDrawer();
+          toast(`${svc} added to your Profile & Service Queue!`);
+        });
+      });
+
+      document.getElementById("distributor-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById("dist-name");
+        const specEl = document.getElementById("dist-spec");
+        const rateEl = document.getElementById("dist-rate");
+        const noteEl = document.getElementById("dist-note");
+
+        const name = nameEl.value.trim();
+        const spec = specEl.value.trim();
+        const rate = Number(rateEl.value);
+        const note = noteEl.value.trim();
+        if (!name || !spec || !rate) return;
+
+        state.providers.unshift({
+          name,
+          area: note || `${state.userLocation.split(",")[0]} · 2.1 km`,
+          tag: "New Live Distributor",
+          rating: "5.0 ★",
+          spec,
+          rate,
+          distKm: 2.1
+        });
+        if (note) state.bulletin = `${name}: ${note}`;
+        document.getElementById("dist-profile-title").textContent = name;
+        if (note) document.getElementById("dist-profile-zone").textContent = `Active Zone: ${note}`;
+
+        nameEl.value = "";
+        specEl.value = "";
+        rateEl.value = "";
+        noteEl.value = "";
+
+        renderAll();
+        toast(`Published "${name}" live!`);
+      });
+
+      // ===================================================================
+      // 6. DRAWERS (CIRCULAR PROFILE, CIRCULAR CITY MAP & VAYU AI)
+      // ===================================================================
+      const profileDrawer = document.getElementById("profile-aside-drawer");
+      const mapDrawer = document.getElementById("map-aside-drawer");
+      const aiDrawer = document.getElementById("ai-drawer");
+      const backdrop = document.getElementById("overlay-backdrop");
+
+      function closeAllDrawers() {
+        profileDrawer.classList.remove("open");
+        mapDrawer.classList.remove("open");
+        aiDrawer.classList.remove("open");
+        backdrop.classList.remove("open");
+      }
+
+      function openProfileDrawer() {
+        closeAllDrawers();
+        renderProfileDrawer();
+        profileDrawer.classList.add("open");
+        backdrop.classList.add("open");
+      }
+
+      function openMapDrawer() {
+        closeAllDrawers();
+        renderCityNavigationMap();
+        mapDrawer.classList.add("open");
+        backdrop.classList.add("open");
+        setTimeout(() => document.getElementById("map-location-input").focus(), 100);
+      }
+
+      function openAiDrawer() {
+        closeAllDrawers();
+        renderCrossQuestions();
+        aiDrawer.classList.add("open");
+        backdrop.classList.add("open");
+        setTimeout(() => document.getElementById("ai-input").focus(), 100);
+      }
+
+      document.getElementById("btn-open-profile").addEventListener("click", openProfileDrawer);
+      document.getElementById("inline-open-profile").addEventListener("click", openProfileDrawer);
+      document.getElementById("btn-close-profile").addEventListener("click", closeAllDrawers);
+
+      document.getElementById("btn-open-map").addEventListener("click", openMapDrawer);
+      document.getElementById("inline-open-map").addEventListener("click", openMapDrawer);
+      document.getElementById("btn-close-map").addEventListener("click", closeAllDrawers);
+
+      document.getElementById("btn-open-ai").addEventListener("click", openAiDrawer);
+      document.getElementById("btn-close-ai").addEventListener("click", closeAllDrawers);
+
+      backdrop.addEventListener("click", closeAllDrawers);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeAllDrawers();
+      });
+
+      document.getElementById("map-search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        searchCityLocation(document.getElementById("map-location-input").value);
+      });
+
+      document.getElementById("btn-use-gps").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          toast("GPS not supported — type your locality name");
+          return;
+        }
+        toast("Checking GPS position...");
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const loc = `GPS (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`;
+            document.getElementById("map-location-input").value = loc;
+            searchCityLocation(loc);
+          },
+          () => toast("Location blocked — enter your area name in the search box")
+        );
+      });
+
+      // ===================================================================
+      // 7. VAYU AI ASSISTANT
+      // ===================================================================
+      function getSectionLabel(id) {
+        const names = {
+          "cust-1": "Customer · Sizing & Quotes",
+          "cust-2": "Customer · 3D Monitor & Care",
+          "cust-3": "Customer · PM Surya Ghar",
+          "dist-1": "Distributor · Profile & Operating OS",
+          "dist-2": "Distributor · Active Users & Visits",
+          "dist-3": "Distributor · Billing & Live Catalog"
+        };
+        return names[id] || "SolarConnect";
+      }
+
+      function renderCrossQuestions() {
+        document.getElementById("vayu-context-sub").textContent = getSectionLabel(state.activeSection);
+        const sectionSpecific = {
+          "cust-1": ["How is system size calculated from my bill?", "Open my Profile & active subscription plans"],
+          "cust-2": ["How does dust drop affect power?", "What happens in Day, Night, and Rain modes?"],
+          "cust-3": ["What is the PM Surya Ghar subsidy for 3 kW?", "How do I apply on pmsuryaghar.gov.in?"],
+          "dist-1": ["How does the EV dispatch operating system work?", "Switch back to Customer Portal"],
+          "dist-2": ["How are active users and profile visits tracked?", "How do I dispatch an EV to a customer request?"],
+          "dist-3": ["How do I publish a live offer to customers?", "How is distributor commission & billing calculated?"]
+        }[state.activeSection] || [];
+
+        const combined = [...sectionSpecific, ...BASE_PROMPTS].slice(0, 4);
+        const box = document.getElementById("ai-cross-questions");
+        box.innerHTML = combined
+          .map((q) => `<button type="button" class="ai-q anim-btn badge-pill">${q}</button>`)
+          .join("");
+        box.querySelectorAll(".ai-q").forEach((b) => {
+          b.addEventListener("click", () => sendVayuMessage(b.textContent.trim()));
+        });
+      }
+
+      function replyVayu(rawQ) {
+        const s = String(rawQ || "").toLowerCase();
+
+        if (s.includes("profile") || s.includes("login") || s.includes("logout") || s.includes("subscription") || s.includes("plan") || s.includes("delete")) {
+          return {
+            text: "Opening your circular Profile drawer on the left—you can sign in/out, edit or delete your personal details, and manage active AMC or service subscriptions.",
+            action: () => openProfileDrawer()
+          };
+        }
+        if (s.includes("map") || s.includes("route") || s.includes("location") || s.includes("near") || s.includes("radar")) {
+          return {
+            text: "Opening the City Navigation Map on the left—drag to pan, zoom in/out, search any locality, or tap 'Route' on a distributor for distance and ETA.",
+            action: () => openMapDrawer()
+          };
+        }
+        if (s.includes("switch") || s.includes("seller") || s.includes("distributor") || s.includes("publish") || s.includes("billing") || s.includes("operating") || s.includes("visit") || s.includes("active user")) {
+          return {
+            text: "Use the top-right Seller / Distributor switch for dedicated distributor pages: Profile & Operating OS, Active Users & Visits, and Billing & Live Catalog.",
+            action: () => { closeAllDrawers(); setRole("distributor"); }
+          };
+        }
+        if (s.includes("customer portal") || s.includes("customer mode")) {
+          return {
+            text: "Switching to the Customer Portal for bill sizing, 3D monitoring, EV care, and your circular Profile.",
+            action: () => { closeAllDrawers(); setRole("customer"); }
+          };
+        }
+        if (s.includes("pm") || s.includes("surya") || s.includes("yojana") || s.includes("subsidy")) {
+          return {
+            text: "PM Surya Ghar: Muft Bijli Yojana provides ₹30,000 for 1 kW, ₹60,000 for 2 kW, and up to ₹78,000 for 3 kW+ residential systems. Always check pmsuryaghar.gov.in for official rules.",
+            action: () => { closeAllDrawers(); setRole("customer"); document.getElementById("cust-3").scrollIntoView({ behavior: "smooth" }); }
+          };
+        }
+        if (s.includes("dust") || s.includes("3d") || s.includes("rain") || s.includes("night") || s.includes("day") || s.includes("monitor") || s.includes("power") || s.includes("generation")) {
+          return {
+            text: "As dust on the solar panels decreases toward 0%, power output rises and monthly loss drops. Switch between Day, Night, and Rain in the 3D monitor to see live changes.",
+            action: () => { closeAllDrawers(); setRole("customer"); document.getElementById("cust-2").scrollIntoView({ behavior: "smooth" }); }
+          };
+        }
+        if (s.includes("bill") || s.includes("size") || s.includes("kw") || s.includes("roof") || s.includes("quote") || s.includes("ev") || s.includes("clean") || s.includes("amc") || s.includes("inverter")) {
+          return {
+            text: "You can size your system from your bill on Page 1, inspect 3D dust/weather output and book EV cleaning/AMC on Page 2, or manage your account in the circular Profile icon.",
+            action: null
+          };
+        }
+
+        return {
+          text: `I apologize, but I can only help with SolarConnect topics—solar sizing, 3D dust & weather monitoring, PM Surya Ghar guidance, EV care, your Profile & subscriptions, and the City Navigation Map. Please retype a related question, or explore "${getSectionLabel(state.activeSection)}".`,
+          action: null
+        };
+      }
+
+      function sendVayuMessage(rawText) {
+        const text = String(rawText || "").trim();
+        if (!text) return;
+        const msgs = document.getElementById("ai-msgs");
+
+        const u = document.createElement("div");
+        u.className = "msg-user";
+        u.textContent = text;
+        msgs.appendChild(u);
+
+        const res = replyVayu(text);
+        const b = document.createElement("div");
+        b.className = "msg-bot";
+        b.textContent = res.text;
+        msgs.appendChild(b);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        if (typeof res.action === "function") {
+          setTimeout(res.action, 850);
+        }
+      }
+
+      document.getElementById("ai-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("ai-input");
+        if (!inp.value.trim()) return;
+        sendVayuMessage(inp.value.trim());
+        inp.value = "";
+        inp.focus();
+      });
+
+      // ===================================================================
+      // 8. SCROLL SPY + SCROLL-AWARE PROFILE LAUNCHER
+      // ===================================================================
+      let lastScrollY = window.scrollY;
+      const profileBtn = document.getElementById("btn-open-profile");
+
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        if (state.role === "customer") {
+          if (y > lastScrollY + 10 && y > 120) {
+            profileBtn.classList.add("scroll-disappear");
+          } else if (y < lastScrollY - 10 || y <= 120) {
+            profileBtn.classList.remove("scroll-disappear");
+          }
+        }
+        lastScrollY = y;
+
+        const isCust = state.role === "customer";
+        const sections = document.querySelectorAll(isCust ? "#workspace-customer .page-section" : "#workspace-distributor .page-section");
+        const links = document.querySelectorAll(isCust ? "#nav-customer .top-nav-link" : "#nav-distributor .top-nav-link");
+        let current = state.activeSection;
+        sections.forEach((sec) => {
+          if (y >= sec.offsetTop - 180) current = sec.id;
+        });
+
+        if (current !== state.activeSection) {
+          state.activeSection = current;
+          renderCrossQuestions();
+          if (isCust) {
+            profileBtn.classList.remove("scroll-disappear");
+          }
+        }
+
+        links.forEach((a) => {
+          a.classList.toggle("active", a.getAttribute("href") === `#${current}`);
+        });
+      }, { passive: true });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
